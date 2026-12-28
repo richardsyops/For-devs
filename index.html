@@ -660,6 +660,7 @@
     <script>
         (function() {
             'use strict';
+            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
             // ---------- PARTICLES (green/cyan) ----------
             const canvas = document.getElementById('particles-canvas');
@@ -743,8 +744,10 @@
 
             const isMobile = window.innerWidth < 768;
             const particleCount = isMobile ? 50 : 100;
-            initParticles(particleCount);
-            drawParticles();
+            if (!prefersReducedMotion) {
+                initParticles(particleCount);
+                drawParticles();
+            }
 
             // ---------- FLOATING TECH SYMBOLS ----------
             const symbolsContainer = document.getElementById('symbolsContainer');
@@ -769,10 +772,12 @@
                 }, 40000);
             }
 
-            for (let i = 0; i < (isMobile ? 10 : 20); i++) {
-                setTimeout(createSymbol, i * 400);
+            if (!prefersReducedMotion) {
+                for (let i = 0; i < (isMobile ? 10 : 20); i++) {
+                    setTimeout(createSymbol, i * 400);
+                }
+                setInterval(createSymbol, isMobile ? 3500 : 2500);
             }
-            setInterval(createSymbol, isMobile ? 3500 : 2500);
 
             // ---------- TYPEWRITER ----------
             const typewriterElement = document.getElementById('typewriterText');
@@ -803,7 +808,11 @@
                     }
                 }
             }
-            setTimeout(typewriterLoop, 400);
+            if (prefersReducedMotion) {
+                typewriterElement.textContent = fullText;
+            } else {
+                setTimeout(typewriterLoop, 400);
+            }
 
             // ---------- MODAL ----------
             const modalOverlay = document.getElementById('modalOverlay');
